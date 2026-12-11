@@ -1,9 +1,6 @@
-# ============================================================================
-# ARCHIVO: app/api/v1/mascotas.py
 # DESCRIPCIÓN: Endpoints de mascotas en VetCare con aislamiento por
 #              propietario, consulta clínica para VETERINARIO y acceso total
 #              para SUPER_ADMIN.
-# ============================================================================
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -56,8 +53,13 @@ def registrar_mascota(
     )
     db.add(mascota)
     db.commit()
-    db.refresh(mascota)
-    return mascota
+
+    mascota_creada = db.scalar(
+        select(Mascota)
+        .options(joinedload(Mascota.propietario).joinedload(Propietario.usuario))
+        .where(Mascota.id == mascota.id)
+    )
+    return mascota_creada
 
 
 @router.get("/mis-mascotas", response_model=list[MascotaResponse])

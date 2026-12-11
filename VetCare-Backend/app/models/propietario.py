@@ -23,3 +23,19 @@ class Propietario(Base):
         back_populates="propietario",
         cascade="all, delete-orphan",
     )
+
+    @property
+    def nombre(self):
+        return self.usuario.nombre if self.usuario else None
+
+    @property
+    def correo(self):
+        return self.usuario.correo if self.usuario else None
+
+    @property
+    def rol(self):
+        return self.usuario.rol if self.usuario else None
+
+    @property
+    def fecha_creacion(self):
+        return self.usuario.fecha_creacion if self.usuario else None
